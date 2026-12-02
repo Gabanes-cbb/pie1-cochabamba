@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cochabamba Ciudad Modelo · Revista n.º 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&display=swap">
+<style>/* required styles */
+
+.leaflet-pane,
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-tile-container,
+.leaflet-pane > svg,
+.leaflet-pane > canvas,
+.leaflet-zoom-box,
+.leaflet-image-layer,
+.leaflet-layer {
+	position: absolute;
+	left: 0;
+	top: 0;
+	}
+.leaflet-container {
+	overflow: hidden;
+	}
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	-webkit-user-select: none;
+	   -moz-user-select: none;
+	        user-select: none;
+	  -webkit-user-drag: none;
+	}
+/* Prevents IE11 from highlighting tiles in blue */
+.leaflet-tile::selection {
+	background: transparent;
+}
+/* Safari renders non-retina tile on retina better with this, but Chrome is worse */
+.leaflet-safari .leaflet-tile {
+	image-rendering: -webkit-optimize-contrast;
+	}
+/* hack that prevents hw layers "stretching" when loading new tiles */
+.leaflet-safari .leaflet-tile-container {
+	width: 1600px;
+	height: 1600px;
+	-webkit-transform-origin: 0 0;
+	}
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	display: block;
+	}
+/* .leaflet-container svg: reset svg max-width decleration shipped in Joomla! (joomla.org) 3.x */
+/* .leaflet-container img: map is broken in FF if you have max-width: 100% on tiles */
+.leaflet-container .leaflet-overlay-pane svg {
+	max-width: none !important;
+	max-height: none !important;
+	}
+.leaflet-container .leaflet-marker-pane img,
+.leaflet-container .leaflet-shadow-pane img,
+.leaflet-container .leaflet-tile-pane img,
+.leaflet-container img.leaflet-image-layer,
+.leaflet-container .leaflet-tile {
+	max-width: none !important;
+	max-height: none !important;
+	width: auto;
+	padding: 0;
+	}
+
+.leaflet-container img.leaflet-tile {
+	/* See: https://bugs.chromium.org/p/chromium/issues/detail?id=600120 */
+	mix-blend-mode: plus-lighter;
+}
+
+.leaflet-container.leaflet-touch-zoom {
+	-ms-touch-action: pan-x pan-y;
+	touch-action: pan-x pan-y;
+	}
+.leaflet-container.leaflet-touch-drag {
+	-ms-touch-action: pinch-zoom;
+	/* Fallback for FF which doesn't support pinch-zoom */
+	touch-action: none;
+	touch-action: pinch-zoom;
+}
+.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom {
+	-ms-touch-action: none;
+	touch-action: none;
+}
+.leaflet-container {
+	-webkit-tap-highlight-color: transparent;
+}
+.leaflet-container a {
+	-webkit-tap-highlight-color: rgba(51, 181, 229, 0.4);
+}
+.leaflet-tile {
+	filter: inherit;
+	visibility: hidden;
+	}
+.leaflet-tile-loaded {
+	visibility: inherit;
+	}
+.leaflet-zoom-box {
+	width: 0;
+	height: 0;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	z-index: 800;
+	}
+/* workaround for https://bugzilla.mozilla.org/show_bug.cgi?id=888319 */
+.leaflet-overlay-pane svg {
+	-moz-user-select: none;
+	}
+
+.leaflet-pane         { z-index: 400; }
+
+.leaflet-tile-pane    { z-index: 200; }
+.leaflet-overlay-pane { z-index: 400; }
+.leaflet-shadow-pane  { z-index: 500; }
+.leaflet-marker-pane  { z-index: 600; }
+.leaflet-tooltip-pane   { z-index: 650; }
+.leaflet-popup-pane   { z-index: 700; }
+
+.leaflet-map-pane canvas { z-index: 100; }
+.leaflet-map-pane svg    { z-index: 200; }
+
+.leaflet-vml-shape {
+	width: 1px;
+	height: 1px;
+	}
+.lvml {
+	behavior: url(#default#VML);
+	display: inline-block;
+	position: absolute;
+	}
+
+
+/* control positioning */
+
+.leaflet-control {
+	position: relative;
+	z-index: 800;
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+.leaflet-top,
+.leaflet-bottom {
+	position: absolute;
+	z-index: 1000;
+	pointer-events: none;
+	}
+.leaflet-top {
+	top: 0;
+	}
+.leaflet-right {
+	right: 0;
+	}
+.leaflet-bottom {
+	bottom: 0;
+	}
+.leaflet-left {
+	left: 0;
+	}
+.leaflet-control {
+	float: left;
+	clear: both;
+	}
+.leaflet-right .leaflet-control {
+	float: right;
+	}
+.leaflet-top .leaflet-control {
+	margin-top: 10px;
+	}
+.leaflet-bottom .leaflet-control {
+	margin-bottom: 10px;
+	}
+.leaflet-left .leaflet-control {
+	margin-left: 10px;
+	}
+.leaflet-right .leaflet-control {
+	margin-right: 10px;
+	}
+
+
+/* zoom and fade animations */
+
+.leaflet-fade-anim .leaflet-popup {
+	opacity: 0;
+	-webkit-transition: opacity 0.2s linear;
+	   -moz-transition: opacity 0.2s linear;
+	        transition: opacity 0.2s linear;
+	}
+.leaflet-fade-anim .leaflet-map-pane .leaflet-popup {
+	opacity: 1;
+	}
+.leaflet-zoom-animated {
+	-webkit-transform-origin: 0 0;
+	    -ms-transform-origin: 0 0;
+	        transform-origin: 0 0;
+	}
+svg.leaflet-zoom-animated {
+	will-change: transform;
+}
+
+.leaflet-zoom-anim .leaflet-zoom-animated {
+	-webkit-transition: -webkit-transform 0.25s cubic-bezier(0,0,0.25,1);
+	   -moz-transition:    -moz-transform 0.25s cubic-bezier(0,0,0.25,1);
+	        transition:         transform 0.25s cubic-bezier(0,0,0.25,1);
+	}
+.leaflet-zoom-anim .leaflet-tile,
+.leaflet-pan-anim .leaflet-tile {
+	-webkit-transition: none;
+	   -moz-transition: none;
+	        transition: none;
+	}
+
+.leaflet-zoom-anim .leaflet-zoom-hide {
+	visibility: hidden;
+	}
+
+
+/* cursors */
+
+.leaflet-interactive {
+	cursor: pointer;
+	}
+.leaflet-grab {
+	cursor: -webkit-grab;
+	cursor:    -moz-grab;
+	cursor:         grab;
+	}
+.leaflet-crosshair,
+.leaflet-crosshair .leaflet-interactive {
+	cursor: crosshair;
+	}
+.leaflet-popup-pane,
+.leaflet-control {
+	cursor: auto;
+	}
+.leaflet-dragging .leaflet-grab,
+.leaflet-dragging .leaflet-grab .leaflet-interactive,
+.leaflet-dragging .leaflet-marker-draggable {
+	cursor: move;
+	cursor: -webkit-grabbing;
+	cursor:    -moz-grabbing;
+	cursor:         grabbing;
+	}
+
+/* marker & overlays interactivity */
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-image-layer,
+.leaflet-pane > svg path,
+.leaflet-tile-container {
+	pointer-events: none;
+	}
+
+.leaflet-marker-icon.leaflet-interactive,
+.leaflet-image-layer.leaflet-interactive,
+.leaflet-pane > svg path.leaflet-interactive,
+svg.leaflet-image-layer.leaflet-interactive path {
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+
+/* visual tweaks */
+
+.leaflet-container {
+	background: #ddd;
+	outline-offset: 1px;
+	}
+.leaflet-container a {
+	color: #0078A8;
+	}
+.leaflet-zoom-box {
+	border: 2px dotted #38f;
+	background: rgba(255,255,255,0.5);
+	}
+
+
+/* general typography */
+.leaflet-container {
+	font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+	font-size: 12px;
+	font-size: 0.75rem;
+	line-height: 1.5;
+	}
+
+
+/* general toolbar styles */
+
+.leaflet-bar {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.65);
+	border-radius: 4px;
+	}
+.leaflet-bar a {
+	background-color: #fff;
+	border-bottom: 1px solid #ccc;
+	width: 26px;
+	height: 26px;
+	line-height: 26px;
+	display: block;
+	text-align: center;
+	text-decoration: none;
+	color: black;
+	}
+.leaflet-bar a,
+.leaflet-control-layers-toggle {
+	background-position: 50% 50%;
+	background-repeat: no-repeat;
+	display: block;
+	}
+.leaflet-bar a:hover,
+.leaflet-bar a:focus {
+	background-color: #f4f4f4;
+	}
+.leaflet-bar a:first-child {
+	border-top-left-radius: 4px;
+	border-top-right-radius: 4px;
+	}
+.leaflet-bar a:last-child {
+	border-bottom-left-radius: 4px;
+	border-bottom-right-radius: 4px;
+	border-bottom: none;
+	}
+.leaflet-bar a.leaflet-disabled {
+	cursor: default;
+	background-color: #f4f4f4;
+	color: #bbb;
+	}
+
+.leaflet-touch .leaflet-bar a {
+	width: 30px;
+	height: 30px;
+	line-height: 30px;
+	}
+.leaflet-touch .leaflet-bar a:first-child {
+	border-top-left-radius: 2px;
+	border-top-right-radius: 2px;
+	}
+.leaflet-touch .leaflet-bar a:last-child {
+	border-bottom-left-radius: 2px;
+	border-bottom-right-radius: 2px;
+	}
+
+/* zoom control */
+
+.leaflet-control-zoom-in,
+.leaflet-control-zoom-out {
+	font: bold 18px 'Lucida Console', Monaco, monospace;
+	text-indent: 1px;
+	}
+
+.leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out  {
+	font-size: 22px;
+	}
+
+
+/* layers control */
+
+.leaflet-control-layers {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.4);
+	background: #fff;
+	border-radius: 5px;
+	}
+.leaflet-control-layers-toggle {
+	background-image: url(images/layers.png);
+	width: 36px;
+	height: 36px;
+	}
+.leaflet-retina .leaflet-control-layers-toggle {
+	background-image: url(images/layers-2x.png);
+	background-size: 26px 26px;
+	}
+.leaflet-touch .leaflet-control-layers-toggle {
+	width: 44px;
+	height: 44px;
+	}
+.leaflet-control-layers .leaflet-control-layers-list,
+.leaflet-control-layers-expanded .leaflet-control-layers-toggle {
+	display: none;
+	}
+.leaflet-control-layers-expanded .leaflet-control-layers-list {
+	display: block;
+	position: relative;
+	}
+.leaflet-control-layers-expanded {
+	padding: 6px 10px 6px 6px;
+	color: #333;
+	background: #fff;
+	}
+.leaflet-control-layers-scrollbar {
+	overflow-y: scroll;
+	overflow-x: hidden;
+	padding-right: 5px;
+	}
+.leaflet-control-layers-selector {
+	margin-top: 2px;
+	position: relative;
+	top: 1px;
+	}
+.leaflet-control-layers label {
+	display: block;
+	font-size: 13px;
+	font-size: 1.08333em;
+	}
+.leaflet-control-layers-separator {
+	height: 0;
+	border-top: 1px solid #ddd;
+	margin: 5px -10px 5px -6px;
+	}
+
+/* Default icon URLs */
+.leaflet-default-icon-path { /* used only in path-guessing heuristic, see L.Icon.Default */
+	background-image: url(images/marker-icon.png);
+	}
+
+
+/* attribution and scale controls */
+
+.leaflet-container .leaflet-control-attribution {
+	background: #fff;
+	background: rgba(255, 255, 255, 0.8);
+	margin: 0;
+	}
+.leaflet-control-attribution,
+.leaflet-control-scale-line {
+	padding: 0 5px;
+	color: #333;
+	line-height: 1.4;
+	}
+.leaflet-control-attribution a {
+	text-decoration: none;
+	}
+.leaflet-control-attribution a:hover,
+.leaflet-control-attribution a:focus {
+	text-decoration: underline;
+	}
+.leaflet-attribution-flag {
+	display: inline !important;
+	vertical-align: baseline !important;
+	width: 1em;
+	height: 0.6669em;
+	}
+.leaflet-left .leaflet-control-scale {
+	margin-left: 5px;
+	}
+.leaflet-bottom .leaflet-control-scale {
+	margin-bottom: 5px;
+	}
+.leaflet-control-scale-line {
+	border: 2px solid #777;
+	border-top: none;
+	line-height: 1.1;
+	padding: 2px 5px 1px;
+	white-space: nowrap;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	background: rgba(255, 255, 255, 0.8);
+	text-shadow: 1px 1px #fff;
+	}
+.leaflet-control-scale-line:not(:first-child) {
+	border-top: 2px solid #777;
+	border-bottom: none;
+	margin-top: -2px;
+	}
+.leaflet-control-scale-line:not(:first-child):not(:last-child) {
+	border-bottom: 2px solid #777;
+	}
+
+.leaflet-touch .leaflet-control-attribution,
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	box-shadow: none;
+	}
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	border: 2px solid rgba(0,0,0,0.2);
+	background-clip: padding-box;
+	}
+
+
+/* popup */
+
+.leaflet-popup {
+	position: absolute;
+	text-align: center;
+	margin-bottom: 20px;
+	}
+.leaflet-popup-content-wrapper {
+	padding: 1px;
+	text-align: left;
+	border-radius: 12px;
+	}
+.leaflet-popup-content {
+	margin: 13px 24px 13px 20px;
+	line-height: 1.3;
+	font-size: 13px;
+	font-size: 1.08333em;
+	min-height: 1px;
+	}
+.leaflet-popup-content p {
+	margin: 17px 0;
+	margin: 1.3em 0;
+	}
+.leaflet-popup-tip-container {
+	width: 40px;
+	height: 20px;
+	position: absolute;
+	left: 50%;
+	margin-top: -1px;
+	margin-left: -20px;
+	overflow: hidden;
+	pointer-events: none;
+	}
+.leaflet-popup-tip {
+	width: 17px;
+	height: 17px;
+	padding: 1px;
+
+	margin: -10px auto 0;
+	pointer-events: auto;
+
+	-webkit-transform: rotate(45deg);
+	   -moz-transform: rotate(45deg);
+	    -ms-transform: rotate(45deg);
+	        transform: rotate(45deg);
+	}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+	background: white;
+	color: #333;
+	box-shadow: 0 3px 14px rgba(0,0,0,0.4);
+	}
+.leaflet-container a.leaflet-popup-close-button {
+	position: absolute;
+	top: 0;
+	right: 0;
+	border: none;
+	text-align: center;
+	width: 24px;
+	height: 24px;
+	font: 16px/24px Tahoma, Verdana, sans-serif;
+	color: #757575;
+	text-decoration: none;
+	background: transparent;
+	}
+.leaflet-container a.leaflet-popup-close-button:hover,
+.leaflet-container a.leaflet-popup-close-button:focus {
+	color: #585858;
+	}
+.leaflet-popup-scrolled {
+	overflow: auto;
+	}
+
+.leaflet-oldie .leaflet-popup-content-wrapper {
+	-ms-zoom: 1;
+	}
+.leaflet-oldie .leaflet-popup-tip {
+	width: 24px;
+	margin: 0 auto;
+
+	-ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)";
+	filter: progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678);
+	}
+
+.leaflet-oldie .leaflet-control-zoom,
+.leaflet-oldie .leaflet-control-layers,
+.leaflet-oldie .leaflet-popup-content-wrapper,
+.leaflet-oldie .leaflet-popup-tip {
+	border: 1px solid #999;
+	}
+
+
+/* div icon */
+
+.leaflet-div-icon {
+	background: #fff;
+	border: 1px solid #666;
+	}
+
+
+/* Tooltip */
+/* Base styles for the element that has a tooltip */
+.leaflet-tooltip {
+	position: absolute;
+	padding: 6px;
+	background-color: #fff;
+	border: 1px solid #fff;
+	border-radius: 3px;
+	color: #222;
+	white-space: nowrap;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+	pointer-events: none;
+	box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+	}
+.leaflet-tooltip.leaflet-interactive {
+	cursor: pointer;
+	pointer-events: auto;
+	}
+.leaflet-tooltip-top:before,
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	position: absolute;
+	pointer-events: none;
+	border: 6px solid transparent;
+	background: transparent;
+	content: "";
+	}
+
+/* Directions */
+
+.leaflet-tooltip-bottom {
+	margin-top: 6px;
+}
+.leaflet-tooltip-top {
+	margin-top: -6px;
+}
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-top:before {
+	left: 50%;
+	margin-left: -6px;
+	}
+.leaflet-tooltip-top:before {
+	bottom: 0;
+	margin-bottom: -12px;
+	border-top-color: #fff;
+	}
+.leaflet-tooltip-bottom:before {
+	top: 0;
+	margin-top: -12px;
+	margin-left: -6px;
+	border-bottom-color: #fff;
+	}
+.leaflet-tooltip-left {
+	margin-left: -6px;
+}
+.leaflet-tooltip-right {
+	margin-left: 6px;
+}
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	top: 50%;
+	margin-top: -6px;
+	}
+.leaflet-tooltip-left:before {
+	right: 0;
+	margin-right: -12px;
+	border-left-color: #fff;
+	}
+.leaflet-tooltip-right:before {
+	left: 0;
+	margin-left: -12px;
+	border-right-color: #fff;
+	}
+
+/* Printing */
+
+@media print {
+	/* Prevent printers from removing background-images of controls. */
+	.leaflet-control {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+		}
+	}
+</style>
+<style>
+/* VOICE: revista urbana para el público general, cálida y clara, con datos a la vista.
+   IDEA: una revista de ciudad impresa, llevada a pantalla: portada, sumario, secciones con folio y desplegables de mapa.
+   PICTURE: el domo sobre Cochabamba en portada; mapas reales del PIE 1 en cada distrito.
+   COLOUR and TYPE: tinta petróleo #102d38, papel #f7f5ef, naranja PIE #ed7b45, verde lima; Manrope titulares, DM Sans texto.
+   LAYOUT: una columna de lectura con figuras anchas; cada distrito en doble página (texto + mapa); folio de sección arriba. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f7f5ef,#0b2129);--bg2:light-dark(#eef1e8,#102d38);--card:light-dark(#ffffff,#163f4b);
+ --ink:light-dark(#102d38,#eef3f1);--mut:light-dark(#4f636b,#a9bec3);--line:light-dark(rgba(16,45,56,.15),rgba(255,255,255,.14));
+ --or:#ed7b45;--ori:light-dark(#b5501d,#f29a6e);--gr:light-dark(#3f7559,#8fc4a5);--lime:#b6ce72;--pet:#102d38;
+ --d:"Manrope","Segoe UI",system-ui,sans-serif;--t:"DM Sans","Segoe UI",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--t);overflow-x:clip}
+h1,h2,h3,h4{font-family:var(--d);letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,18px)}
+.band{padding:clamp(48px,7vw,104px) 0}
+.alt{background:var(--bg2)}
+.ink{background:#102d38;color:#eef3f1;--ink:#eef3f1;--mut:#a9bec3;--line:rgba(255,255,255,.14);--card:#163f4b;--ori:#f29a6e;--gr:#b6ce72}
+.folio{display:flex;align-items:center;gap:14px;font:700 13px var(--t);color:var(--ori);margin-bottom:18px}
+.folio b{font:800 13px var(--d);background:var(--or);color:#fff;border-radius:99px;padding:3px 10px}
+.folio span{flex:1;height:1px;background:var(--line)}
+h2{font-size:clamp(32px,4.6vw,50px);line-height:1.06}
+h2 em{font-style:normal;color:var(--gr)}
+.lede{font-size:clamp(18px,2vw,21px);color:var(--mut);max-width:62ch;margin-top:16px}
+/* barra */
+.top{position:sticky;top:0;z-index:900;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:20px;height:60px}
+.top .mast{font:800 16px var(--d);white-space:nowrap}
+.top .mast i{font-style:normal;color:var(--ori)}
+.top nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
+.top nav a{flex:none;color:var(--mut);text-decoration:none;font:500 14px var(--t);padding:8px 12px;border-radius:99px;min-height:40px;display:flex;align-items:center}
+.top nav a:hover,.top nav a.on{background:var(--card);color:var(--ink)}
+/* portada */
+.cover{background:#f4f1e8;color:#102d38;padding:clamp(28px,4vw,56px) 0 0;overflow:hidden}
+.cover .meta{display:flex;justify-content:space-between;font:700 13px var(--t);letter-spacing:.08em;color:#5a6d75;border-bottom:2px solid #102d38;padding-bottom:12px}
+.cgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:center}
+.cover h1{font-size:clamp(46px,7.4vw,98px);line-height:.95;letter-spacing:-.045em;margin-top:34px}
+.cover h1 em{font-style:normal;color:#4f8b6d;display:block}
+.cover .sub{font-size:clamp(18px,2vw,22px);color:#4f636b;margin-top:22px;max-width:34ch}
+.heads{display:grid;gap:12px;margin:30px 0 40px}
+.heads a{display:grid;grid-template-columns:36px 1fr;gap:12px;color:#102d38;text-decoration:none;font:700 17px/1.3 var(--d);border-top:1px solid rgba(16,45,56,.15);padding-top:12px}
+.heads a b{font:800 15px var(--d);color:#b5501d}
+.heads a span{font:400 15px var(--t);color:#4f636b;display:block;margin-top:2px}
+.domewrap{aspect-ratio:900/760;width:100%}
+#dome{width:100%;height:100%;display:block;overflow:visible}
+#dome .lbl{font:700 17px "DM Sans",sans-serif;fill:#3d5058;opacity:0}
+#dome .lbl.p1{font:800 24px Manrope,sans-serif;fill:#b5501d;opacity:1}
+.cover .num{font:800 13px var(--d);letter-spacing:.06em}
+/* sumario */
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:36px}
+.sum a{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:8px;min-height:170px;transition:transform .2s}
+.sum a:hover{transform:translateY(-3px)}
+.sum small{font:800 30px var(--d);color:var(--ori)}
+.sum b{font:800 20px/1.2 var(--d)}
+.sum span{color:var(--mut);font-size:15px;line-height:1.45}
+/* conceptos */
+.c3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:40px}
+.cp{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:14px}
+.cp h3{font-size:26px}
+.cp svg{width:100%;height:110px}
+.cp p{color:var(--mut)}
+.cp .k{margin-top:auto;border-top:1px solid var(--line);padding-top:14px;font-size:15px}
+.cp .k b{font:800 26px var(--d);color:var(--ori)}
+.quote{margin-top:44px;font:700 clamp(22px,2.8vw,30px)/1.3 var(--d);border-left:6px solid var(--or);padding-left:22px;max-width:30ch}
+/* base */
+.b5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-top:34px}
+.b5 div{border-top:4px solid var(--or);padding-top:14px}
+.b5 b{font:800 19px/1.2 var(--d);display:block}
+.b5 span{color:var(--mut);font-size:15px}
+.shift{display:grid;grid-template-columns:1fr auto 1fr;gap:20px;align-items:center;margin-top:34px}
+.shift div{border-radius:18px;padding:22px;border:1px solid var(--line);background:var(--card)}
+.shift div.to{background:#102d38;color:#fff;border-color:#102d38}
+.shift small{font:700 12px var(--t);letter-spacing:.12em;text-transform:uppercase;color:var(--ori)}
+.shift b{font:800 24px var(--d);display:block;margin-top:4px}
+.shift i{font-style:normal;font:800 34px var(--d);color:var(--ori)}
+/* mapas */
+.mapfig{margin-top:36px;position:relative;border-radius:24px;overflow:hidden;background:#dfe5e1;height:clamp(420px,62vh,640px);box-shadow:0 24px 60px rgba(16,45,56,.18);isolation:isolate}
+.ink .mapfig{background:#0b2530;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.lmap{position:absolute;inset:0}
+.cap{font-size:14px;color:var(--mut);margin-top:12px}
+.mleg{position:absolute;left:12px;bottom:12px;z-index:500;background:rgba(255,255,255,.95);color:#102d38;border-radius:14px;padding:10px 8px 8px;display:flex;flex-direction:column;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:calc(100% - 24px)}
+.mleg .ttl{font:700 11px var(--t);letter-spacing:.1em;text-transform:uppercase;color:#5a6d75;padding:0 8px 4px}
+.mleg button{display:flex;align-items:center;gap:9px;border:0;background:none;font:600 14px var(--t);color:#102d38;cursor:pointer;padding:6px 8px;border-radius:8px;min-height:32px;text-align:left}
+.mleg button:hover{background:rgba(16,45,56,.06)}
+.mleg button:focus-visible,.pl button:focus-visible,.top nav a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.mleg button.off{opacity:.35}
+.mleg i{width:13px;height:13px;border-radius:50%;flex:none;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(0,0,0,.18)}
+.mleg i.sq{border-radius:3px}.mleg i.ring{background:transparent!important;border:3px solid var(--c)}
+.mleg em{font-style:normal;margin-left:auto;color:#5a6d75;padding-left:12px;font-variant-numeric:tabular-nums}
+.bm-dark{filter:invert(1) hue-rotate(180deg) brightness(.82) contrast(.92) saturate(.6)}
+.leaflet-container{font-family:var(--t);background:transparent}
+.leaflet-tooltip.lbl{background:rgba(255,255,255,.94);border:0;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.18);font:700 12px var(--t);color:#102d38;padding:2px 6px}
+.leaflet-tooltip.plt{background:none;border:0;box-shadow:none;font:800 16px var(--d);color:#fff;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.7);padding:0}
+.leaflet-tooltip.lbl:before,.leaflet-tooltip.plt:before{display:none}
+.leaflet-popup-content{font:15px/1.4 var(--t)}
+.mfail{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:var(--mut)}
+.pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pl button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 16px;font:600 15px var(--t);cursor:pointer;min-height:44px;display:flex;gap:8px;align-items:center}
+.pl button i{width:12px;height:12px;border-radius:3px;background:#5ec8e5}
+.pl button.on{border-color:var(--or);background:color-mix(in srgb,var(--or) 14%,var(--card))}
+/* cifras */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:34px}
+.kpis div{border-top:1px solid var(--line);padding-top:12px}
+.kpis b{font:800 clamp(34px,4.4vw,52px)/1 var(--d);display:block;color:var(--gr);font-variant-numeric:tabular-nums}
+.kpis b.o{color:var(--ori)}
+.kpis span{color:var(--mut);font-size:15px;display:block;margin-top:8px;line-height:1.4}
+/* distrito */
+.dhead{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.dnum{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font:800 24px var(--d);color:#fff;flex:none}
+.dgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.dgrid .mapfig{margin-top:0;height:clamp(380px,60vh,560px)}
+.dtxt p.body{margin-top:16px;max-width:60ch}
+.dk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;margin-top:24px}
+.dk b{font:800 38px/1 var(--d);display:block;font-variant-numeric:tabular-nums}
+.dk span{color:var(--mut);font-size:15px;line-height:1.35;display:block;margin-top:6px}
+.proj{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+.proj small{font:700 12px var(--t);letter-spacing:.12em;text-transform:uppercase;color:var(--ori)}
+.proj b{font:800 21px/1.2 var(--d);display:block;margin:4px 0 6px}
+.proj p{color:var(--mut);font-size:15.5px}
+.dato{margin-top:18px;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;border:2px dashed var(--line);border-radius:16px;padding:14px 18px}
+.dato b{font:800 32px var(--d);color:var(--ori)}
+.dato span{font-size:15px;color:var(--mut)}
+.dato small{display:block;font:700 11px var(--t);letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+/* alianza, ruta */
+.al{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:34px}
+.al div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.al small{font:600 13px var(--t);color:var(--ori)}
+.al b{font:800 21px var(--d);display:block;margin:4px 0 6px}
+.al p{color:var(--mut);font-size:15.5px}
+.road{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:40px;border-top:4px solid var(--line)}
+.road div{padding:20px 14px 0 0;position:relative}
+.road div:before{content:"";position:absolute;top:-14px;left:0;width:24px;height:24px;border-radius:50%;background:var(--bg);border:4px solid var(--line)}
+.ink .road div:before{background:#102d38}.road div.now:before{background:var(--or);border-color:var(--or)}
+.road b{font:800 19px var(--d);display:block}
+.road span{color:var(--mut);font-size:15px}
+.ag{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:40px}
+.ag div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.ag small{font:700 12px var(--t);letter-spacing:.12em;text-transform:uppercase;color:var(--gr)}
+.ag ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.ag li{display:grid;grid-template-columns:34px 1fr;font-size:16px;line-height:1.4}
+.ag li b{font:800 24px/1 var(--d);color:var(--ori)}
+/* fijas */
+.fx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:34px}
+.fx>div{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px}
+.fx h3{font-size:24px;margin:6px 0 10px}
+.fx small{font:700 12px var(--t);letter-spacing:.12em;text-transform:uppercase;color:var(--ori)}
+.bars{display:grid;gap:12px;margin-top:16px}
+.bars div{display:grid;grid-template-columns:170px 1fr 64px;gap:10px;align-items:center;font-size:14.5px}
+.bars i{height:12px;border-radius:6px;background:var(--line);position:relative;overflow:hidden}
+.bars i u{position:absolute;inset:0 auto 0 0;background:var(--or);border-radius:6px}
+.bars i u.m{background:var(--gr)}
+.bars b{font:800 16px var(--d);text-align:right;font-variant-numeric:tabular-nums}
+.bars em{font-style:normal;color:var(--mut)}
+.bcn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.bcn div{border-top:1px solid var(--line);padding-top:10px}
+.bcn b{font:800 24px var(--d);display:block;color:var(--gr)}
+.bcn span{font-size:14px;color:var(--mut)}
+/* contra */
+.back{background:#102d38;color:#eef3f1}
+.back .bg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:center}
+.back h2{color:#fff}.back h2 em{color:#b6ce72}
+.back p{color:#a9bec3;margin-top:16px;max-width:52ch}
+.qr{background:#fff;border-radius:20px;padding:18px;text-align:center;color:#102d38;font-size:13px;width:240px}
+.qr img{width:100%;display:block}
+.src{margin-top:44px;border-top:1px solid rgba(255,255,255,.14);padding-top:22px;font-size:14px;color:#a9bec3;display:grid;gap:6px}
+.note{font-size:13px;color:var(--mut);margin-top:14px}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+@media(max-width:900px){.cgrid,.dgrid,.back .bg{grid-template-columns:minmax(0,1fr)}.domewrap{order:-1;margin-top:10px}.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.c3,.ag{grid-template-columns:minmax(0,1fr)}.b5{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.fx,.al{grid-template-columns:minmax(0,1fr)}.road{grid-template-columns:minmax(0,1fr);border-top:0;border-left:4px solid var(--line);padding-left:20px}.road div{padding:0 0 18px}.road div:before{top:2px;left:-34px}.top .mast{display:none}.top nav{margin-left:0}.qr{width:200px}}
+@media(max-width:600px){.shift{grid-template-columns:minmax(0,1fr)}.shift i{transform:rotate(90deg);justify-self:center}.sum a{min-height:0}.mleg{font-size:13px}.mleg button{padding:4px 6px}.bars div{grid-template-columns:96px 1fr 54px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="mast">Cochabamba <i>Ciudad Modelo</i></div>
+  <nav aria-label="Secciones">
+    <a href="#idea">La idea</a><a href="#mapa">El mapa</a><a href="#distritos">Los distritos</a><a href="#como">Cómo se hace</a><a href="#fijas">Secciones</a>
+  </nav>
+</div></header>
+
+<section class="cover" id="portada">
+  <div class="wrap">
+    <div class="meta"><span class="num">REVISTA · N.º 1</span><span>DICIEMBRE 2026 · COCHABAMBA, BOLIVIA</span></div>
+    <div class="cgrid">
+      <div>
+        <h1>Cochabamba<em>Ciudad Modelo</em></h1>
+        <p class="sub">Un barrio que se prueba, se mide y se replica, hasta cubrir la ciudad.</p>
+        <div class="heads">
+          <a href="#idea"><b>01</b><div>Tres ideas para una ciudad nueva<span>Distrito modelo, economía compartida y crecer sin expulsar.</span></div></a>
+          <a href="#pie1"><b>02</b><div>147 hectáreas con todo para empezar<span>El PIE 1, mapeado negocio por negocio.</span></div></a>
+          <a href="#distritos"><b>03</b><div>Cinco distritos, un mismo barrio<span>Urbano, tecnológico, creativo, del conocimiento y saludable.</span></div></a>
+        </div>
+      </div>
+      <div class="domewrap"><svg id="dome" viewBox="0 0 900 760" role="img" aria-label="Domo que nace en el PIE 1 y se extiende sobre los seis polígonos del mapa de Cochabamba"></svg></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="sumario">
+  <div class="wrap">
+    <div class="folio"><b>Sumario</b><span></span></div>
+    <h2>En este número</h2>
+    <div class="sum">
+      <a href="#idea"><small>01</small><b>La idea</b><span>Los tres conceptos y de dónde partimos.</span></a>
+      <a href="#mapa"><small>02</small><b>El mapa</b><span>Seis polígonos en la ciudad y el PIE 1 de cerca.</span></a>
+      <a href="#distritos"><small>03</small><b>Los cinco distritos</b><span>Un mapa, tres cifras y un proyecto por distrito.</span></a>
+      <a href="#como"><small>04</small><b>Cómo se hace</b><span>La alianza, la hoja de ruta y siete acuerdos.</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="idea">
+  <div class="wrap">
+    <div class="folio"><b>01</b>La idea<span></span></div>
+    <h2>Tres ideas para <em>una ciudad nueva.</em></h2>
+    <p class="lede">Cochabamba no necesita inventarse otra vez. Necesita conectar lo que ya tiene en un lugar concreto, comprobar que funciona y llevarlo al resto de la ciudad.</p>
+    <div class="c3">
+      <div class="cp rv"><h3>Distrito Modelo</h3>
+        <svg viewBox="0 0 300 110" aria-hidden="true"><circle cx="60" cy="55" r="28" fill="#ed7b45"/><g fill="none" stroke="#4f8b6d" stroke-width="3" stroke-dasharray="5 6"><path d="M92 55H145M92 44 190 18M92 66 190 92"/></g><g fill="none" stroke="#2b6f91" stroke-width="3"><circle cx="165" cy="55" r="15"/><circle cx="214" cy="16" r="13"/><circle cx="214" cy="94" r="13"/><circle cx="266" cy="55" r="13" stroke-opacity=".5"/></g><text x="60" y="61" text-anchor="middle" fill="#fff" font-family="Manrope" font-weight="800" font-size="16">PIE 1</text></svg>
+        <p>Un barrio piloto, el PIE 1, donde se prueba el modelo. Lo que funcione se copia en otros cinco polígonos de la ciudad.</p>
+        <div class="k"><b>1</b> piloto · <b>6</b> polígonos</div></div>
+      <div class="cp rv"><h3>Economía Compartida</h3>
+        <svg viewBox="0 0 300 110" aria-hidden="true"><g stroke="#2b6f91" stroke-opacity=".5" stroke-width="2" fill="none"><path d="M150 55 70 22M150 55 60 88M150 55 235 20M150 55 245 90M150 55V10M70 22 150 10 235 20M60 88 150 102 245 90"/></g><circle cx="150" cy="55" r="19" fill="#4f8b6d"/><circle cx="70" cy="22" r="10" fill="#ed7b45"/><circle cx="60" cy="88" r="10" fill="#b6ce72"/><circle cx="235" cy="20" r="10" fill="#6a4c9c"/><circle cx="245" cy="90" r="10" fill="#5ec8e5"/><circle cx="150" cy="10" r="7" fill="#2b6f91"/><circle cx="150" cy="102" r="7" fill="#2b6f91"/></svg>
+        <p>Universidades, clínicas, restaurantes, cafés, empresas y parques dejan de funcionar como islas y se suman en una sola economía de barrio.</p>
+        <div class="k"><b>211</b> negocios · <b>4</b> universidades</div></div>
+      <div class="cp rv"><h3>Crecer sin expulsar</h3>
+        <svg viewBox="0 0 300 110" aria-hidden="true"><g fill="none" stroke="#2b6f91" stroke-width="2.5"><rect x="40" y="52" width="44" height="50" rx="3"/><rect x="96" y="36" width="44" height="66" rx="3"/><rect x="152" y="20" width="44" height="82" rx="3"/><rect x="208" y="44" width="44" height="58" rx="3"/></g><g fill="#4f8b6d"><circle cx="62" cy="42" r="7"/><circle cx="118" cy="26" r="7"/><circle cx="174" cy="10" r="7"/><circle cx="230" cy="34" r="7"/></g><path d="M20 104H280" stroke="#ed7b45" stroke-width="4"/></svg>
+        <p>La llamamos <b>gentrificación a la inversa</b>: el barrio mejora y los primeros en ganar son los vecinos y negocios que ya están, no los que llegan.</p>
+        <div class="k"><b>11.472</b> vecinos se quedan</div></div>
+    </div>
+    <p class="quote rv">No traemos una ciudad nueva: conectamos la que ya existe y la replicamos.</p>
+
+    <h3 style="font-size:28px;margin-top:70px">De dónde partimos</h3>
+    <div class="shift rv">
+      <div><small>Hoy</small><b>Ciudad con universidades</b><p style="color:var(--mut);font-size:15px;margin-top:6px">Cada institución trabaja por su cuenta.</p></div>
+      <i aria-hidden="true">→</i>
+      <div class="to"><small>Hacia dónde vamos</small><b>Ciudad universitaria</b><p style="color:#a9bec3;font-size:15px;margin-top:6px">Estudio, trabajo, barrio e innovación conectados.</p></div>
+    </div>
+    <div class="b5 rv">
+      <div><b>Ciudad Universitaria</b><span>Ley Municipal 1073/2021</span></div>
+      <div><b>Ciudad Creativa UNESCO</b><span>En gastronomía, desde 2017</span></div>
+      <div><b>Ciudad de altura</b><span>2.550 m y eventos deportivos internacionales</span></div>
+      <div><b>Base tecnológica</b><span>Empresas de software y fibra municipal</span></div>
+      <div><b>Crecer hacia arriba</b><span>Ley Municipal 1779/2025 de densificación</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band ink" id="mapa">
+  <div class="wrap">
+    <div class="folio"><b>02</b>El mapa<span></span></div>
+    <h2>Seis polígonos, <em>una Ciudad Modelo.</em></h2>
+    <p class="lede">Cada polígono se apoya en las universidades que tiene cerca. El PIE 1, en el norte de la ciudad, es el piloto; los demás vienen después. Toca un polígono para acercarte.</p>
+    <div class="pl" id="pielist"></div>
+    <div class="mapfig"><div class="lmap" data-map="general"></div></div>
+    <p class="cap">Área Cochabamba Ciudad Modelo: <span id="limha"></span> ha, con 27 sedes universitarias mapeadas. Fuente: mapeo QGIS, IPEE–UNIFRANZ, diciembre 2026.</p>
+  </div>
+</section>
+
+<section class="band" id="pie1">
+  <div class="wrap">
+    <div class="folio"><b>02</b>El mapa · PIE 1 de cerca<span></span></div>
+    <h2>147 hectáreas <em>con todo para empezar.</em></h2>
+    <p class="lede">Entre Cala Cala, Queru Queru, Portales y Recoleta, en pocas cuadras conviven cuatro universidades, un clúster de salud y más de doscientos negocios. Enciende y apaga las capas en la leyenda del mapa.</p>
+    <div class="kpis rv">
+      <div><b>11.472</b><span>personas viven en el área</span></div>
+      <div><b>79%</b><span>de los adultos tiene educación superior</span></div>
+      <div><b>211</b><span>negocios inventariados en campo</span></div>
+      <div><b class="o">0</b><span>puntos de WiFi municipal dentro del polígono</span></div>
+    </div>
+    <div class="mapfig"><div class="lmap" data-map="pie1"></div></div>
+    <p class="cap">Fuentes: INE, Censo 2024; levantamiento de campo GAMC–UNIFRANZ (KoboToolbox); mapeo QGIS, IPEE–UNIFRANZ.</p>
+  </div>
+</section>
+
+<section class="band alt" id="distritos">
+  <div class="wrap">
+    <div class="folio"><b>03</b>Los cinco distritos<span></span></div>
+    <h2>Cinco distritos que engranan <em>en un mismo barrio.</em></h2>
+    <p class="lede">El PIE 1 se lee de cinco maneras. Cada una tiene su mapa, sus cifras y un primer proyecto para probar.</p>
+  </div>
+</section>
+
+<section class="band" id="d1">
+  <div class="wrap dgrid">
+    <div class="dtxt">
+      <div class="dhead"><span class="dnum" style="background:#2b6f91">1</span><div class="folio" style="margin:0">Desarrollo Urbano</div></div>
+      <h2>La ciudad ya decidió <em>crecer hacia arriba.</em></h2>
+      <p class="body">La Ley Municipal 1779/2025 permite edificios más altos en ciertas zonas, si a cambio suman equipamiento para la ciudad. El PIE 1 es el lugar para hacerlo con orden.</p>
+      <div class="dk"><div><b>14</b><span>pisos en zonas de renovación urbana</span></div><div><b>12</b><span>pisos en vías alrededor de parques</span></div><div><b>32</b><span>pisos en ejes de equipamiento estratégico</span></div><div><b>3</b><span>parques y 1 cancha dentro del PIE 1</span></div></div>
+      <div class="proj"><small>Primer proyecto</small><b>Corredor Universitario Seguro</b><p>Un tramo de calle iluminado, seguro y conectado entre universidades, medido antes y después.</p></div>
+    </div>
+    <div class="mapfig"><div class="lmap" data-map="urb"></div></div>
+  </div>
+</section>
+
+<section class="band alt" id="d2">
+  <div class="wrap dgrid">
+    <div class="dtxt">
+      <div class="dhead"><span class="dnum" style="background:#167a92">2</span><div class="folio" style="margin:0">Tecnológico</div></div>
+      <h2>Conectados en casa. <em>No en la calle.</em></h2>
+      <p class="body">Casi todos los hogares tienen internet, pero el espacio público no. Los parques y el teatro al aire libre del barrio no tienen WiFi municipal.</p>
+      <div class="dk"><div><b>93%</b><span>de los hogares tiene internet</span></div><div><b style="color:var(--ori)">0</b><span>puntos de WiFi municipal (verificado en campo)</span></div><div><b>3</b><span>empresas de software dentro del PIE 1</span></div><div><b>5</b><span>espacios públicos para conectar primero</span></div></div>
+      <div class="proj"><small>Primer proyecto</small><b>Plataforma Digital PIE 1</b><p>WiFi en el espacio público, datos abiertos del barrio y servicios digitales para vecinos y negocios.</p></div>
+    </div>
+    <div class="mapfig"><div class="lmap" data-map="tec"></div></div>
+  </div>
+</section>
+
+<section class="band" id="d3">
+  <div class="wrap dgrid">
+    <div class="dtxt">
+      <div class="dhead"><span class="dnum" style="background:#ed7b45">3</span><div class="folio" style="margin:0">Creativo</div></div>
+      <h2>Gastronomía, café y cultura <em>en un solo circuito.</em></h2>
+      <p class="body">Cochabamba es Ciudad Creativa de la UNESCO por su gastronomía. En el PIE 1 eso se ve en cada cuadra: restaurantes, cafés de especialidad, bares y hoteles.</p>
+      <div class="dk"><div><b>154</b><span>restaurantes y locales de comida</span></div><div><b>32</b><span>cafés, puntos de encuentro e ideas</span></div><div><b>25</b><span>espacios de ocio</span></div><div><b>11</b><span>hoteles para visitantes</span></div></div>
+      <div class="proj"><small>Primer proyecto</small><b>Gastronomía circular</b><p>Los restos de cocina de restaurantes y cafés se convierten en alimento para granjas, y lo producido vuelve a la mesa.</p></div>
+    </div>
+    <div class="mapfig"><div class="lmap" data-map="cre"></div></div>
+  </div>
+</section>
+
+<section class="band alt" id="d4">
+  <div class="wrap dgrid">
+    <div class="dtxt">
+      <div class="dhead"><span class="dnum" style="background:#6a4c9c">4</span><div class="folio" style="margin:0">Densidad Cognitiva</div></div>
+      <h2>El conocimiento ya está. <em>Falta activarlo.</em></h2>
+      <p class="body">Ocho de cada diez adultos del barrio tienen estudios superiores. Pero pocos trabajan en algo que aproveche esa formación.</p>
+      <div class="dk"><div><b>7.421</b><span>adultos con educación superior</span></div><div><b>4</b><span>universidades con sede en el PIE 1</span></div><div><b style="color:var(--ori)">14,8%</b><span>del talento trabaja en lo que estudió (índice IACH)</span></div><div><b>42,9%</b><span>de los negocios relevados está formalizado</span></div></div>
+      <div class="proj"><small>Primer proyecto</small><b>Hub de Innovación y Banco de Retos</b><p>La ciudad plantea problemas reales y estudiantes y docentes los resuelven. Con una red de 500 voluntarios.</p></div>
+    </div>
+    <div class="mapfig"><div class="lmap" data-map="cog"></div></div>
+  </div>
+</section>
+
+<section class="band" id="d5">
+  <div class="wrap dgrid">
+    <div class="dtxt">
+      <div class="dhead"><span class="dnum" style="background:#4f8b6d">5</span><div class="folio" style="margin:0">Saludable</div></div>
+      <h2>Salud especializada, <em>prevención y vida activa.</em></h2>
+      <p class="body">Hospital, clínicas, laboratorios y consultorios dentales a pocas cuadras de hoteles: la base de un circuito de turismo de salud. Y una ciudad a 2.550 m, ideal para entrenar en altura.</p>
+      <div class="dk"><div><b>18</b><span>servicios de salud</span></div><div><b>11</b><span>hoteles cerca</span></div><div><b style="color:var(--ori)">30,3%</b><span>de los vecinos no tiene seguro de salud</span></div><div><b>21,5%</b><span>tiene más de 60 años</span></div></div>
+      <div class="proj"><small>Primer proyecto</small><b>Cochabamba, Centro de Altura</b><p>Eventos y concentraciones deportivas que aprovechan la altura, con salud y prevención para el barrio.</p></div>
+    </div>
+    <div class="mapfig"><div class="lmap" data-map="sal"></div></div>
+  </div>
+</section>
+
+<section class="band ink" id="como">
+  <div class="wrap">
+    <div class="folio"><b>04</b>Cómo se hace<span></span></div>
+    <h2>La alianza <em>ya funciona.</em></h2>
+    <p class="lede">El PIE 1 no empieza de cero: el Gobierno Municipal y UNIFRANZ ya trabajan juntos en proyectos concretos.</p>
+    <div class="al">
+      <div class="rv"><small>Entregado · Ingeniería de Sistemas</small><b>Control de Guardias Municipales</b><p>Primera etapa entregada en octubre de 2026; el software se transfirió al municipio.</p></div>
+      <div class="rv"><small>En curso · Fundación UNIFRANZ</small><b>Red Municipal de Voluntarios</b><p>Meta: 500 voluntarios y 5.000 horas certificadas.</p></div>
+      <div class="rv"><small>Solicitado · Dirección de Deportes</small><b>Inventario y costos de canchas</b><p>Estudio de costos y sostenibilidad de los escenarios deportivos.</p></div>
+      <div class="rv"><small>IPEE · 2022–2023</small><b>Censo de Economía Naranja</b><p>La primera base de datos del sector creativo en Cochabamba.</p></div>
+    </div>
+    <h3 style="font-size:28px;margin-top:70px">La hoja de ruta</h3>
+    <div class="road">
+      <div class="now"><b>0–6 meses</b><span>Acuerdo y mesa técnica</span></div>
+      <div><b>6–18 meses</b><span>Estudios y pilotos</span></div>
+      <div><b>Años 2–3</b><span>Infraestructura y hubs</span></div>
+      <div><b>Años 4–5</b><span>Consolidación</span></div>
+      <div><b>Años 6–10</b><span>Réplica en los otros PIE</span></div>
+    </div>
+    <h3 style="font-size:28px;margin-top:70px">Siete acuerdos para empezar</h3>
+    <div class="ag">
+      <div><small>El Gobierno Municipal</small><ol><li><b>1</b>Reconoce al PIE 1 como piloto de Cochabamba Ciudad Modelo</li><li><b>2</b>Instala una mesa técnica del PIE 1</li><li><b>3</b>Abre sus datos y define la sede del Hub</li></ol></div>
+      <div><small>UNIFRANZ</small><ol><li><b>4</b>Nombra un responsable y líderes por distrito</li><li><b>5</b>Pone en marcha el Observatorio (IPEE)</li></ol></div>
+      <div><small>Juntos</small><ol><li><b>6</b>Arrancan los primeros 100 días</li><li><b>7</b>Invitan a las universidades de los otros polígonos</li></ol></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="fijas">
+  <div class="wrap">
+    <div class="folio"><b>Secciones</b>Para seguir de cerca<span></span></div>
+    <h2>Lo que vamos <em>a medir y a mirar.</em></h2>
+    <div class="fx">
+      <div class="rv"><small>Observatorio</small><h3>Los cuatro índices del PIE 1</h3>
+        <p style="color:var(--mut);font-size:15.5px">Línea base con la que se medirá el avance del piloto en cada número.</p>
+        <div class="bars">
+          <div><em>Talento aprovechado (IACH)</em><i><u style="width:14.8%"></u></i><b>14,8%</b></div>
+          <div><em>Emprendimiento formal (IEC)</em><i><u style="width:42.9%"></u></i><b>42,9%</b></div>
+          <div><em>Ciudad creativa (ICT-PIE)</em><i><u class="m" style="width:61.4%"></u></i><b>61,4</b></div>
+          <div><em>Salud y vida activa (ISBA-PIE)</em><i><u class="m" style="width:54.2%"></u></i><b>54,2</b></div>
+        </div>
+        <p class="note">Los dos primeros en porcentaje; los dos últimos en puntos sobre 100. Fuente: IPEE–UNIFRANZ.</p></div>
+      <div class="rv"><small>Ciudad que inspira</small><h3>Barcelona: una norma urbana y una red</h3>
+        <p style="color:var(--mut);font-size:15.5px">En el año 2000, el distrito 22@ permitió construir más en 198 ha si al menos el 20% se dedicaba a actividades de conocimiento, y lo acompañó con fibra óptica para todas las empresas.</p>
+        <div class="bcn"><div><b>1.441 → 11.500</b><span>empresas (2008 → 2022)</span></div><div><b>42.000 → 115.000</b><span>trabajadores (2008 → 2022)</span></div></div>
+        <p class="note">Fuentes: Ajuntament de Barcelona; Barcelona Activa. Las cifras de 2008 y 2022 vienen de fuentes distintas.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band back" id="contra">
+  <div class="wrap">
+    <div class="bg">
+      <div><h2>Hecho <em>desde adentro.</em></h2>
+        <p>Un distrito modelo, una economía compartida y una transformación que suma a los que ya están: las capacidades que Cochabamba ya tiene, conectadas.</p>
+        <p style="margin-top:22px;font:700 15px var(--t);color:#eef3f1">IPEE · Instituto de Progreso Económico Empresarial · UNIFRANZ Cochabamba</p></div>
+      <div class="qr"><img id="qr" alt="Código QR a la presentación interactiva Cochabamba Ciudad Modelo"><p style="margin-top:8px">Mira la presentación interactiva</p></div>
+    </div>
+    <div class="src">
+      <b style="color:#eef3f1">Fuentes</b>
+      <span>INE, Censo de Población y Vivienda 2024 (explotación territorial del PIE 1).</span>
+      <span>Levantamiento de campo de actividades económicas GAMC–UNIFRANZ con KoboToolbox; base de cafés; mapeo QGIS de polígonos, universidades, parques, canchas, salud, cultura, hub tecnológico y WiFi municipal. IPEE–UNIFRANZ, diciembre 2026.</span>
+      <span>Ley Municipal 1073/2021 (Ciudad Universitaria) y Ley Municipal 1779/2025 (Densificación de Edificaciones), GAMC.</span>
+      <span>Mapas base: © colaboradores de OpenStreetMap.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const $=(s,r)=> (r||document).querySelector(s), $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
+$('#qr').src='data:image/png;base64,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';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// aparición
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+$$('.rv').forEach(el=>io.observe(el));
+// nav activa
+const secs=['idea','mapa','distritos','como','fijas'].map(id=>document.getElementById(id));
+const navObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){$$('.top nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}}),{rootMargin:'-40% 0px -55% 0px'});
+secs.forEach(s=>s&&navObs.observe(s));
+['d1','d2','d3','d4','d5','pie1'].forEach(id=>{const el=document.getElementById(id);if(el)navObs.observe(el)});
+
+fetch('data.json').then(r=>r.json()).then(start).catch(()=>{$$('.lmap').forEach(m=>{const f=document.createElement('div');f.className='mfail';f.textContent='No se pudieron cargar los datos del mapa.';m.parentNode.appendChild(f)})});
+
+function start(D){
+  $('#limha').textContent=Number(D.limha).toLocaleString('es-BO');
+  /* DOMO */
+  (function(){
+  var svg=$('#dome'); if(!svg) return;
+  var W=900,H=760,T=0.52; // T: inclinación del plano del suelo
+  var all=D.lim.slice(); D.pies.forEach(function(p){all=all.concat(p.r)});
+  var la0=0,lo0=0; all.forEach(function(p){la0+=p[0];lo0+=p[1]}); la0/=all.length; lo0/=all.length;
+  var kx=Math.cos(la0*Math.PI/180);
+  function raw(p){return [(p[1]-lo0)*kx,(la0-p[0])]}
+  var xs=all.map(function(p){return raw(p)[0]}), ys=all.map(function(p){return raw(p)[1]});
+  var minx=Math.min.apply(null,xs),maxx=Math.max.apply(null,xs),miny=Math.min.apply(null,ys),maxy=Math.max.apply(null,ys);
+  var S=(W*0.80)/(maxx-minx), gx=0, gy=0;
+  function pr(p){var r=raw(p);return [gx+r[0]*S, gy+r[1]*S*T]}
+  // centro = centro del rectángulo envolvente; radio que cubre todo
+  var cx0=(minx+maxx)/2, cy0=(miny+maxy)/2;
+  function rad(){var R=0;all.forEach(function(p){var r=raw(p),dx=(r[0]-cx0)*S,dy=(r[1]-cy0)*S;R=Math.max(R,Math.sqrt(dx*dx+dy*dy))});return R*1.05}
+  var R=rad(); if(R>W*0.46){S*=W*0.46/R; R=rad();}
+  var HH=R*0.74;
+  gx=W/2-cx0*S; gy=H-R*T-28-cy0*S*T;
+  function path(ring){return 'M'+ring.map(function(p){var q=pr(p);return q[0].toFixed(1)+','+q[1].toFixed(1)}).join(' L')+' Z'}
+  function cen(ring){var x=0,y=0;ring.forEach(function(p){var q=pr(p);x+=q[0];y+=q[1]});return [x/ring.length,y/ring.length]}
+  var C=[W/2, H-R*T-28], p1=D.pies.filter(function(p){return p.id==='PIE 1'})[0], P1=cen(p1.r);
+  var r1=0; p1.r.forEach(function(p){var q=pr(p),dx=q[0]-P1[0],dy=(q[1]-P1[1])/T; r1=Math.max(r1,Math.sqrt(dx*dx+dy*dy))}); var s0=Math.max(.06,(r1*1.6)/R);
+  var o='';
+  o+='<defs><radialGradient id="dmg" cx="42%" cy="30%" r="80%"><stop offset="0" stop-color="#ffffff" stop-opacity=".85"/><stop offset=".6" stop-color="#b6ce72" stop-opacity=".16"/><stop offset="1" stop-color="#2b6f91" stop-opacity=".22"/></radialGradient>'+
+     '<radialGradient id="gnd" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#2b6f91" stop-opacity=".12"/><stop offset="1" stop-color="#2b6f91" stop-opacity="0"/></radialGradient></defs>';
+  o+='<ellipse cx="'+C[0]+'" cy="'+C[1]+'" rx="'+(R*1.08)+'" ry="'+(R*1.08*T)+'" fill="url(#gnd)"/>';
+  if(D.bm&&D.bm.city){
+    var bb=D.bm.city.b, q1=pr([bb[1][0],bb[0][1]]), q2=pr([bb[0][0],bb[1][1]]);
+    o+='<defs><radialGradient id="gmg" cx="50%" cy="50%" r="50%"><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>'+
+       '<mask id="gm" maskUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="'+H+'"><ellipse cx="'+C[0]+'" cy="'+C[1]+'" rx="'+(R*1.12)+'" ry="'+(R*1.12*T)+'" fill="url(#gmg)"/></mask></defs>';
+    o+='<image href="'+D.bm.city.img+'" x="'+q1[0].toFixed(1)+'" y="'+q1[1].toFixed(1)+'" width="'+(q2[0]-q1[0]).toFixed(1)+'" height="'+(q2[1]-q1[1]).toFixed(1)+'" preserveAspectRatio="none" mask="url(#gm)" opacity=".95"/>';
+  }
+  // cúpula (relleno) bajo el territorio
+  o+='<g class="dg" id="domef"><path d="M'+(-R)+',0 A'+R+','+HH+' 0 0 1 '+R+',0 A'+R+','+(R*T)+' 0 0 1 '+(-R)+',0 Z" fill="url(#dmg)"/></g>';
+  o+='<path d="'+path(D.lim)+'" fill="rgba(16,45,56,.06)" stroke="#102d38" stroke-opacity=".5" stroke-width="2" stroke-dasharray="7 7"/>';
+  var maxd=0; D.pies.forEach(function(p){var c=cen(p.r);p._d=Math.hypot(c[0]-P1[0],(c[1]-P1[1])/T);maxd=Math.max(maxd,p._d)});
+  D.pies.forEach(function(p){
+    var is1=p.id==='PIE 1', c=cen(p.r), del=(reduce?0:(1.3+3.4*(p._d/maxd))).toFixed(2);
+    o+='<path class="pie'+(is1?' one':'')+'" d="'+path(p.r)+'" style="--del:'+del+'s" fill="'+(is1?'#ed7b45':'#c4d4d8')+'" fill-opacity="'+(is1?'.95':'.8')+'" stroke="'+(is1?'#b5501d':'#5a6d75')+'" stroke-width="2"/>';
+    var nm=is1?'PIE 1':p.n.replace('PIE ','');
+    o+='<text class="lbl'+(is1?' p1':'')+'" style="--del:'+del+'s" x="'+c[0].toFixed(1)+'" y="'+(c[1]+(is1?-18:30)).toFixed(1)+'" text-anchor="middle">'+esc(nm)+'</text>';
+  });
+  // domo centrado en el origen (0,0 = centro de la base)
+  var g='<g class="dg" id="domeg">';
+  g+='<path d="M'+(-R)+',0 A'+R+','+(R*T)+' 0 0 0 '+R+',0" fill="none" stroke="#2b6f91" stroke-opacity=".35" stroke-width="2" stroke-dasharray="5 7"/>';
+  [0.36,0.68].forEach(function(k){var rx=R*k;g+='<path d="M'+(-rx)+',0 A'+rx+','+HH+' 0 0 1 '+rx+',0" fill="none" stroke="#2b6f91" stroke-opacity=".28" stroke-width="2"/>'});
+  g+='<line x1="0" y1="0" x2="0" y2="'+(-HH)+'" stroke="#2b6f91" stroke-opacity=".35" stroke-width="2"/>';
+  [0.34,0.64,0.88].forEach(function(k){var h=HH*k, rr=R*Math.sqrt(1-k*k);g+='<path d="M'+(-rr)+','+(-h)+' A'+rr+','+(rr*T)+' 0 0 0 '+rr+','+(-h)+'" fill="none" stroke="#2b6f91" stroke-opacity=".38" stroke-width="2"/>'});
+  g+='<path d="M'+(-R)+',0 A'+R+','+HH+' 0 0 1 '+R+',0" fill="none" stroke="#ed7b45" stroke-width="4"/>';
+  g+='<path d="M'+(-R)+',0 A'+R+','+(R*T)+' 0 0 0 '+R+',0" fill="none" stroke="#ed7b45" stroke-width="3"/>';
+  g+='<circle cx="0" cy="'+(-HH)+'" r="7" fill="#ed7b45"/>';
+  g+='</g>';
+  o+=g;
+  o+='<circle class="p1pulse" cx="'+P1[0]+'" cy="'+P1[1]+'" r="14" fill="none" stroke="#ed7b45" stroke-width="4"/>';
+  svg.innerHTML=o;
+  var st=document.createElement('style');
+  var a='translate('+P1[0].toFixed(1)+'px,'+P1[1].toFixed(1)+'px) scale('+s0.toFixed(3)+')', b='translate('+C[0].toFixed(1)+'px,'+C[1].toFixed(1)+'px) scale(1)';
+  st.textContent='#domeg,#domef{transform:'+(reduce?b:a)+'}'+
+    '.cover.domeon #domeg,.cover.domeon #domef{animation:domegrow 4.6s cubic-bezier(.45,.05,.25,1) .5s forwards}'+
+    '@keyframes domegrow{0%{transform:'+a+'}22%{transform:'+a+'}100%{transform:'+b+'}}'+
+    '.cover.domeon .pie:not(.one){animation:pieon .6s ease var(--del) forwards}'+
+    '.cover.domeon .lbl:not(.p1){animation:lblon .6s ease var(--del) forwards}'+
+    '@keyframes pieon{to{fill:#4f8b6d;stroke:#3f7559}}@keyframes lblon{to{opacity:1}}'+
+    '.p1pulse{opacity:0;transform-box:fill-box;transform-origin:center}'+
+    '.cover.domeon .p1pulse{animation:p1p 1.6s ease-out .2s 2}@keyframes p1p{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(4)}}'+
+    (reduce?'#dome .pie:not(.one){fill:#4f8b6d;stroke:#3f7559}#dome .lbl{opacity:1}':'');
+  document.head.appendChild(st);
+})();
+  requestAnimationFrame(()=>document.querySelector('.cover').classList.add('domeon'));
+  /* MAPAS */
+  const COL={gas:'#e74c3c',oci:'#8e44ad',sal:'#16a085',hos:'#2980b9',uni:'#1f4e9e',caf:'#6f4e37',hub:'#7b2d8e',par:'#2e8b57',dep:'#d35400',cul:'#e67e22',neg:'#9aa8ad',wif:'#ed7b45'};
+  const RUB={'Gastronomía':'gas','Ocio':'oci','Salud':'sal','Hospedaje':'hos','Universidad':'uni'};
+  const byRub=k=>D.act.filter(a=>RUB[a[3]]===k);
+  const COLIND=[['Parque Fidel Anze',-17.370475,-66.152205,'Parque · colindante'],['Cancha deportiva Fidel Anze Soria',-17.371103,-66.151447,'Cancha · colindante'],['Parque Oblitas',-17.380351,-66.157514,'Parque · colindante']];
+  const salud=D.act.filter(a=>a[3]==='Salud').concat(D.sal.map(s=>[s[0],s[1],s[2],'Salud']));
+  function base(map,dark,which){const bm=D.bm[which];L.imageOverlay(bm.img,bm.b,{className:dark?'bm-dark':'',interactive:false}).addTo(map);map.setMaxBounds(L.latLngBounds(bm.b).pad(.05));}
+  function pts(list,color,o={}){const g=L.layerGroup();list.forEach(p=>{const m=L.circleMarker([p[1],p[2]],{radius:o.r||6,color:o.ring?color:'#fff',weight:o.ring?3:1.5,fillColor:color,fillOpacity:o.ring?0:(o.op||.9)});
+    m.bindPopup('<b>'+esc(p[0])+'</b>'+((o.cat||p[3])?'<br>'+esc(o.cat||p[3]):''));
+    if(o.lab)m.bindTooltip(esc(p[0]),{permanent:true,direction:o.dir||'right',offset:o.dir==='left'?[-8,0]:o.dir==='bottom'?[0,8]:[8,0],className:'lbl'});g.addLayer(m)});return g}
+  const p1=dark=>L.polygon(D.p1,{color:'#ed7b45',weight:4,fillColor:'#ed7b45',fillOpacity:.05,interactive:false});
+  function legend(box,map,items){const d=document.createElement('div');d.className='mleg';d.innerHTML='<div class="ttl">Capas · toca para mostrar u ocultar</div>';
+    items.forEach(it=>{const b=document.createElement('button');b.type='button';b.innerHTML='<i class="'+(it.sq?'sq':'')+(it.ring?' ring':'')+'" style="background:'+it.c+';--c:'+it.c+'"></i>'+esc(it.t)+(it.n!=null?'<em>'+it.n+'</em>':'');
+      if(it.off)b.classList.add('off');else it.l.addTo(map);
+      b.addEventListener('click',e=>{e.stopPropagation();if(map.hasLayer(it.l)){map.removeLayer(it.l);b.classList.add('off')}else{it.l.addTo(map);b.classList.remove('off')}});d.appendChild(b)});
+    L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);box.appendChild(d)}
+  const fitP1=map=>map.fitBounds(L.polygon(D.p1).getBounds(),{padding:[20,20]});
+  const B={
+   general(map,box){base(map,true,'city');
+     const lim=L.polygon(D.lim,{color:'#b6ce72',weight:3,dashArray:'10 10',fillColor:'#b6ce72',fillOpacity:.04,interactive:false});
+     const g=L.layerGroup(),polys={};
+     D.pies.forEach(p=>{const one=p.id==='PIE 1';const pl=L.polygon(p.r,{color:one?'#ed7b45':'#5ec8e5',weight:one?4:2.5,fillColor:one?'#ed7b45':'#5ec8e5',fillOpacity:one?.45:.22});
+       pl.bindPopup('<b>'+esc(p.n)+(one?' · Piloto':'')+'</b><br>Universidades: '+esc(p.a)+'<br>'+p.ha+' ha');
+       const dir={'PIE 1':'left','PIE 2':'right','PIE 4':'right','PIE 5':'right','PIE 6':'top'}[p.id]||'center';
+       pl.bindTooltip(esc(one?'PIE 1':p.n),{permanent:true,direction:dir,offset:dir==='left'?[-16,0]:dir==='right'?[16,0]:[0,-8],className:'plt'});g.addLayer(pl);polys[p.id]=pl});
+     legend(box,map,[{t:'Área Ciudad Modelo',c:'#b6ce72',sq:1,l:lim},{t:'Polígonos (PIE)',c:'#5ec8e5',sq:1,l:g,n:6},{t:'Sedes universitarias',c:'#c9b5f0',l:pts(D.unis,'#c9b5f0',{r:5,cat:'Sede universitaria'}),n:D.unis.length}]);
+     map.fitBounds(lim.getBounds(),{padding:[20,20]});
+     const ul=$('#pielist');ul.innerHTML='';
+     D.pies.forEach(p=>{const b=document.createElement('button');b.type='button';b.innerHTML='<i style="background:'+(p.id==='PIE 1'?'#ed7b45':'#5ec8e5')+'"></i>'+esc(p.n)+(p.id==='PIE 1'?' · Piloto':'');
+       b.addEventListener('click',()=>{$$('button',ul).forEach(x=>x.classList.remove('on'));b.classList.add('on');map.flyToBounds(polys[p.id].getBounds(),{padding:[50,50],duration:reduce?0:1.1});polys[p.id].openPopup()});ul.appendChild(b)});
+     const all=document.createElement('button');all.type='button';all.textContent='Ver toda la ciudad';all.addEventListener('click',()=>{$$('button',ul).forEach(x=>x.classList.remove('on'));map.flyToBounds(lim.getBounds(),{padding:[20,20],duration:reduce?0:1.1})});ul.appendChild(all)},
+   pie1(map,box){base(map,false,'p1');p1().addTo(map);
+     legend(box,map,[{t:'Gastronomía',c:COL.gas,l:pts(byRub('gas'),COL.gas,{r:5}),n:byRub('gas').length},{t:'Cafés',c:COL.caf,l:pts(D.caf,COL.caf,{r:6,cat:'Café'}),n:D.caf.length},{t:'Ocio',c:COL.oci,l:pts(byRub('oci'),COL.oci,{r:5}),n:byRub('oci').length},{t:'Salud',c:COL.sal,l:pts(salud,COL.sal,{r:6}),n:salud.length},{t:'Hospedaje',c:COL.hos,l:pts(byRub('hos'),COL.hos,{r:6}),n:byRub('hos').length},{t:'Universidades',c:COL.uni,l:pts(D.uniP1,COL.uni,{r:9,lab:1,cat:'Universidad'}),n:D.uniP1.length},{t:'Hub tecnológico',c:COL.hub,sq:1,l:pts(D.hub,COL.hub,{r:8,lab:1}),n:D.hub.length},{t:'Parques, cancha y cultura',c:COL.par,l:pts(D.par.concat(D.dep,D.cul),COL.par,{r:8}),n:D.par.length+D.dep.length+D.cul.length}]);fitP1(map)},
+   urb(map,box){base(map,false,'p1');p1().addTo(map);
+     legend(box,map,[{t:'Parques',c:COL.par,l:pts(D.par,COL.par,{r:10,lab:1}),n:D.par.length},{t:'Canchas',c:COL.dep,l:pts(D.dep,COL.dep,{r:10,lab:1,dir:'bottom'}),n:D.dep.length},{t:'Espacio cultural',c:COL.cul,l:pts(D.cul,COL.cul,{r:10,lab:1,dir:'left'}),n:D.cul.length},{t:'Colindantes al PIE 1',c:'#4f8b6d',ring:1,l:pts(COLIND,'#4f8b6d',{r:10,ring:1,lab:1}),n:3},{t:'Negocios',c:COL.neg,l:pts(D.act,COL.neg,{r:3,op:.6,cat:' '}),n:D.act.length,off:1}]);
+     map.fitBounds(L.polygon(D.p1).getBounds().extend([-17.3699,-66.1505]),{padding:[20,20]})},
+   tec(map,box){base(map,false,'p1');p1().addTo(map);const pub=D.par.concat(D.dep,D.cul);
+     legend(box,map,[{t:'Empresas de software',c:COL.hub,sq:1,l:pts(D.hub,COL.hub,{r:10,lab:1}),n:D.hub.length},{t:'Espacios públicos sin WiFi',c:COL.wif,ring:1,l:pts(pub,COL.wif,{r:11,ring:1,lab:1,cat:'Sin WiFi municipal'}),n:pub.length},{t:'Universidades',c:COL.uni,l:pts(D.uniP1,COL.uni,{r:7,cat:'Universidad'}),n:D.uniP1.length},{t:'Puntos WiFi municipal',c:'#00a3c4',l:L.layerGroup(),n:0}]);fitP1(map)},
+   cre(map,box){base(map,false,'p1');p1().addTo(map);
+     legend(box,map,[{t:'Gastronomía',c:COL.gas,l:pts(byRub('gas'),COL.gas,{r:5}),n:byRub('gas').length},{t:'Cafés',c:COL.caf,l:pts(D.caf,COL.caf,{r:7,cat:'Café'}),n:D.caf.length},{t:'Ocio',c:COL.oci,l:pts(byRub('oci'),COL.oci,{r:6}),n:byRub('oci').length},{t:'Hospedaje',c:COL.hos,l:pts(byRub('hos'),COL.hos,{r:6}),n:byRub('hos').length},{t:'Espacio cultural',c:COL.cul,l:pts(D.cul,COL.cul,{r:10,lab:1,dir:'left'}),n:D.cul.length}]);fitP1(map)},
+   cog(map,box){base(map,false,'p1');p1().addTo(map);
+     legend(box,map,[{t:'Universidades',c:COL.uni,l:pts(D.uniP1,COL.uni,{r:11,lab:1,cat:'Universidad'}),n:D.uniP1.length},{t:'Empresas de software',c:COL.hub,sq:1,l:pts(D.hub,COL.hub,{r:9,lab:1}),n:D.hub.length},{t:'Cafés',c:COL.caf,l:pts(D.caf,COL.caf,{r:5,cat:'Café'}),n:D.caf.length}]);fitP1(map)},
+   sal(map,box){base(map,false,'p1');p1().addTo(map);
+     legend(box,map,[{t:'Servicios de salud',c:COL.sal,l:pts(salud,COL.sal,{r:7}),n:salud.length},{t:'Hospedaje',c:COL.hos,l:pts(byRub('hos'),COL.hos,{r:7}),n:byRub('hos').length},{t:'Parques',c:COL.par,l:pts(D.par,COL.par,{r:9,lab:1}),n:D.par.length},{t:'Canchas',c:COL.dep,l:pts(D.dep,COL.dep,{r:9,lab:1,dir:'bottom'}),n:D.dep.length}]);fitP1(map)}
+  };
+  const maps={};
+  function init(el){const k=el.dataset.map;if(maps[k])return;const box=el.parentNode;
+    if(typeof L==='undefined'){const f=document.createElement('div');f.className='mfail';f.textContent='El mapa necesita conexión a internet.';box.appendChild(f);return}
+    const map=L.map(el,{scrollWheelZoom:false,zoomSnap:.25,maxZoom:18,attributionControl:true});map.attributionControl.setPrefix(false);map.attributionControl.addAttribution('© OpenStreetMap');
+    maps[k]=map;try{B[k](map,box)}catch(e){console.error(e)}}
+  const mo=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){init(e.target);mo.unobserve(e.target)}}),{rootMargin:'300px'});
+  $$('.lmap').forEach(el=>mo.observe(el));
+  addEventListener('resize',()=>Object.values(maps).forEach(m=>m.invalidateSize()));
+}
+}
+</script>
+</body>
+</html>
